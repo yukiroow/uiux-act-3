@@ -1,0 +1,84 @@
+import { saveCredentials, clearCredentials } from "../utils/storageUtil.js";
+
+const userAccounts = [
+    { entryUsername: "yukiro", entryPassword: "0810" },
+    { entryUsername: "harry", entryPassword: "0519" },
+    { entryUsername: "katchy", entryPassword: "0607" }
+];
+
+export const login = async (user) => {
+    const { username, password } = user;
+    let valid = false;
+
+    for (const credentialEntry of userAccounts) {
+        const { entryUsername, entryPassword } = credentialEntry;
+
+        if (entryUsername === username && entryPassword === password) {
+            valid = true;
+            saveCredentials(username);
+            break;
+        }
+    }
+
+    return valid;
+}
+
+export const logout = () => {
+    clearCredentials();
+}
+
+export const register = (user) => {
+    const { username, password } = user;
+    const errorMessages = [];
+    let valid = true;
+
+    if (!username.trim() || !password.trim()) {
+        valid = false;
+        errorMessages.push("Please complete the credential fields!");
+
+        return {
+            success: valid,
+            errorMessages
+        };
+    }
+
+    if (exists(username)) {
+        valid = false;
+        errorMessages.push("User already exists!");
+
+        return {
+            success: valid,
+            errorMessages
+        };
+    }
+
+    if (username.trim().length < 4) {
+        errorMessages.push("Username must be at least 4 characters");
+        valid = false;
+    }
+
+    if (password.trim().length < 3) {
+        errorMessages.push("Password must be at least 3 characters");
+        valid = false;
+    }
+
+    if (valid) {
+        userAccounts.push({
+            entryUsername: user.username.trim(),
+            entryPassword: user.password.trim()
+        });
+    }
+
+    return {
+        success: valid,
+        errorMessages
+    };
+}
+
+export const exists = (username) => {
+    const filteredAccounts = userAccounts.filter(account => {
+        return account.entryUsername.trim().toLowerCase() === username.trim().toLowerCase();
+    });
+
+    return filteredAccounts.length > 0;
+}
