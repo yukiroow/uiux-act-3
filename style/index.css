@@ -1,0 +1,38 @@
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap");
+
+:root {
+    --color-primary: #fa8602;
+    --color-secondary: #ffca88;
+    --color-background: #fff0de;
+    --color-border: #ffd09ab0;
+    --color-text: #383220;
+    --color-error: #ff3859;
+
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 24px;
+    --font-size-xl: 32px;
+
+    --border-radius: 12px;
+}
+
+* {
+    font-family: 'Segoe UI', 'Open Sans', 'Arial';
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+}
+
+h1 {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    padding: 0px;
+}
+
+#main-container {
+    background-color: var(--color-background);
+    width: 100vw;
+    height: 100vh;
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
