@@ -94,7 +94,7 @@ export class LoginForm {
                 this.errorMessage.classList.add("error-message");
 
                 this.fieldsContainer.prepend(this.errorMessage);
-            } else if (!hasError && !this.errorMessage) {
+            } else if (!hasError && this.errorMessage) {
                 this.errorMessage.remove();
                 this.errorMessage = null;
             }

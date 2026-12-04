@@ -1,9 +1,18 @@
-import { fetchProducts } from "./services/api.js";
+import { initAccounts } from "./utils/storageUtil.js";
+import { isLoggedin } from "./services/authService.js";
 import { LoginPage } from "./pages/LoginPage.js";
+import { ProductPage } from "./pages/ProductPage.js";
 
 function main() {
     const loginPage = new LoginPage();
-    loginPage.render("main-container");
+    const productPage = new ProductPage();
+
+    if (isLoggedin()) {
+        productPage.render("main-container");
+    } else {
+        loginPage.render("main-container");
+    }
 }
 
+initAccounts();
 main();

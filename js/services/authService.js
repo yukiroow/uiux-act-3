@@ -1,13 +1,14 @@
-import { saveCredentials, clearCredentials } from "../utils/storageUtil.js";
-
-const userAccounts = [
-    { entryUsername: "yukiro", entryPassword: "0810" },
-    { entryUsername: "harry", entryPassword: "0519" },
-    { entryUsername: "katchy", entryPassword: "0607" }
-];
+import {
+    saveCredentials,
+    clearCredentials,
+    readCredentials,
+    getAccounts,
+    saveAccount,
+} from "../utils/storageUtil.js";
 
 export const login = async (user) => {
     const { username, password } = user;
+    const userAccounts = getAccounts();
     let valid = false;
 
     for (const credentialEntry of userAccounts) {
@@ -21,11 +22,11 @@ export const login = async (user) => {
     }
 
     return valid;
-}
+};
 
 export const logout = () => {
     clearCredentials();
-}
+};
 
 export const register = (user) => {
     const { username, password } = user;
@@ -38,7 +39,7 @@ export const register = (user) => {
 
         return {
             success: valid,
-            errorMessages
+            errorMessages,
         };
     }
 
@@ -48,7 +49,7 @@ export const register = (user) => {
 
         return {
             success: valid,
-            errorMessages
+            errorMessages,
         };
     }
 
@@ -63,22 +64,33 @@ export const register = (user) => {
     }
 
     if (valid) {
-        userAccounts.push({
+        saveAccount({
             entryUsername: user.username.trim(),
-            entryPassword: user.password.trim()
+            entryPassword: user.password.trim(),
         });
     }
 
     return {
         success: valid,
-        errorMessages
+        errorMessages,
     };
-}
+};
 
 export const exists = (username) => {
-    const filteredAccounts = userAccounts.filter(account => {
-        return account.entryUsername.trim().toLowerCase() === username.trim().toLowerCase();
+    const filteredAccounts = userAccounts.filter((account) => {
+        return (
+            account.entryUsername.trim().toLowerCase() ===
+            username.trim().toLowerCase()
+        );
     });
 
     return filteredAccounts.length > 0;
-}
+};
+
+export const isLoggedin = () => {
+    const username = readCredentials();
+    if (username) {
+        return true;
+    }
+    return false;
+};
