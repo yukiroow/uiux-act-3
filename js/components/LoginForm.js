@@ -60,8 +60,6 @@ export class LoginForm {
     validateInputs(username, password) {
         let hasError = false;
 
-        console.log({ username, password });
-
         if (!username) {
             this.usernameField.setToErrorState();
             hasError = true;

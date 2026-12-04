@@ -1,7 +1,7 @@
 export class PasswordField {
-    constructor() {
+    constructor(isConfirm) {
         this.initializeElements();
-        this.setAttributes();
+        this.setAttributes(isConfirm);
         this.appendElements();
         this.setEvents();
     }
@@ -14,20 +14,27 @@ export class PasswordField {
         this.showButton = document.createElement("button");
     }
 
-    setAttributes() {
+    setAttributes(isConfirm) {
         this.fieldContainer.classList.add("input-pair");
-
         this.passwordContainer.classList.add("password-field");
-
-        this.label.htmlFor = "password";
-        this.label.textContent = "Password";
-
-        this.inputField.id = "password";
-        this.inputField.type = "password";
-        this.inputField.name = "password";
-        this.inputField.placeholder = "Enter your password";
-
         this.showButton.textContent = "Show";
+        this.inputField.type = "password";
+
+        if (isConfirm) {
+            this.label.htmlFor = "confirm-password";
+            this.label.textContent = "Confirm Password";
+
+            this.inputField.id = "confirm-password";
+            this.inputField.name = "confirm-password";
+            this.inputField.placeholder = "Re-type your password";
+        } else {
+            this.label.htmlFor = "password";
+            this.label.textContent = "Password";
+
+            this.inputField.id = "password";
+            this.inputField.name = "password";
+            this.inputField.placeholder = "Enter your password";
+        }
     }
 
     appendElements() {
