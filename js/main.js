@@ -1,4 +1,1 @@
-import { fetchProducts } from "./services/apiFetch.js";
-import { getUsernames } from "./utils/fileUtil.js";
-
-console.log(await getUsernames());
+import { fetchProducts } from "./services/api.js";
