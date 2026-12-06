@@ -16,5 +16,5 @@ function main() {
     }
 }
 
-// initAccounts();
+initAccounts();
 main();

@@ -56,4 +56,8 @@ export class TextInputField {
             console.error("Target element not found");
         }
     }
+
+    addChild(child) {
+        this.fieldContainer.append(child);
+    }
 }

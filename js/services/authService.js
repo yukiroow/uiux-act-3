@@ -77,6 +77,7 @@ export const register = (user) => {
 };
 
 export const exists = (username) => {
+    const userAccounts = getAccounts();
     const filteredAccounts = userAccounts.filter((account) => {
         return (
             account.entryUsername.trim().toLowerCase() ===

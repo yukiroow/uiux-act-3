@@ -79,4 +79,8 @@ export class PasswordField {
             console.error("Target element not found");
         }
     }
+    
+    addChild(child) {
+        this.fieldContainer.append(child);
+    }
 }
