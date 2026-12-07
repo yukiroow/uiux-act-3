@@ -36,6 +36,17 @@
     opacity: 40%;
 }
 
+.form button {
+    background-color: #fffbf3;
+    border: 0;
+    padding: 8px 8px;
+    font-weight: 600;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
 .form button[type="submit"] {
     background-color: var(--color-primary);
     border: 0;
@@ -46,7 +57,7 @@
     cursor: pointer;
 }
 
-.form button[type="submit"]:hover {
+.form button:hover {
     opacity: 80%;
 }
 

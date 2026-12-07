@@ -9,7 +9,7 @@ export class RegisterPage {
 
     initializeElements() {
         this.formContainer = document.createElement("div");
-        this.loginForm = new RegisterForm();
+        this.loginForm = new RegisterForm(this);
     }
 
     setAttributes() {
@@ -28,5 +28,9 @@ export class RegisterPage {
         } else {
             console.error("Target element not found");
         }
+    }
+
+    unload() {
+        this.formContainer.remove();
     }
 }

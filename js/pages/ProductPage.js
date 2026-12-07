@@ -28,4 +28,8 @@ export class ProductPage {
             console.error("Target element not found");
         }
     }
+    
+    unload() {
+        this.formContainer.remove();
+    }
 }

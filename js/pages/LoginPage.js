@@ -9,7 +9,7 @@ export class LoginPage {
 
     initializeElements() {
         this.formContainer = document.createElement("div");
-        this.loginForm = new LoginForm();
+        this.loginForm = new LoginForm(this);
     }
 
     setAttributes() {
@@ -28,5 +28,9 @@ export class LoginPage {
         } else {
             console.error("Target element not found");
         }
+    }
+
+    unload() {
+        this.formContainer.remove();
     }
 }

@@ -1,13 +1,16 @@
+import { LoginPage } from "../pages/LoginPage.js";
 import { register } from "../services/authService.js";
+import { renderPage } from "../utils/viewUtil.js";
 import { PasswordField } from "./PasswordField.js";
 import { TextInputField } from "./TextInputField.js";
 
 export class RegisterForm {
-    constructor() {
+    constructor(registerPage) {
         this.initializeElements();
         this.setAttributes();
         this.appendElements();
         this.setEvents();
+        this.parentContainer = registerPage;
     }
 
     initializeElements() {
@@ -28,6 +31,7 @@ export class RegisterForm {
         this.confirmPasswordField = new PasswordField(true);
 
         this.registerButton = document.createElement("button");
+        this.loginButton = document.createElement("button");
 
         this.errorMessage = null;
         this.usernameErrorMessage = null;
@@ -51,6 +55,7 @@ export class RegisterForm {
 
         this.registerButton.type = "submit";
         this.registerButton.textContent = "Register";
+        this.loginButton.textContent = "Back to log in";
     }
 
     appendElements() {
@@ -67,6 +72,7 @@ export class RegisterForm {
             this.brandPairContainer,
             this.fieldsContainer,
             this.registerButton,
+            this.loginButton,
         );
     }
 
@@ -193,6 +199,12 @@ export class RegisterForm {
                     );
                     return;
                 }
+
+                this.initGeneralError("Your account has been created.");
+
+                setTimeout(() => {
+                    renderPage(new LoginPage(), this.parentContainer);
+                }, 2000);
             } catch (error) {
                 this.initGeneralError(
                     "Something went wrong. Please try again.",
@@ -200,6 +212,11 @@ export class RegisterForm {
             } finally {
                 this.registerButton.disabled = false;
             }
+        });
+
+        this.loginButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            renderPage(new LoginPage(), this.parentContainer);
         });
     }
 
