@@ -6,9 +6,9 @@ export const fetchProducts = async (pageNo) => {
     const skipCount = pageNo * ITEMS_PER_PAGE;
     const fieldsQuery = FIELDS.join(',');
 
-    const itemList = await fetch(`${API_URL}/products?limit=${ITEMS_PER_PAGE}&skip=${skipCount}&select=${fieldsQuery}`)
+    const itemList = await fetch(`${API_URL}/products?limit=${ITEMS_PER_PAGE}&skip=${0}&select=${fieldsQuery}`)
         .then(response => response.json())
-        .then(items => { return items });
+        .then(items => { return items.products });
 
     return itemList;
 }

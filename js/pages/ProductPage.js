@@ -1,4 +1,5 @@
 import { NavBar } from "../components/NavBar.js";
+import { ProductsTable } from "../components/ProductsTable.js";
 import { logout } from "../services/authService.js";
 
 export class ProductPage {
@@ -10,6 +11,7 @@ export class ProductPage {
 
     initializeElements() {
         this.pageContainer = document.createElement("div");
+        this.productsTable = new ProductsTable();
         this.navBar = new NavBar(this);
     }
 
@@ -17,6 +19,7 @@ export class ProductPage {
 
     appendElements() {
         this.navBar.appendTo(this.pageContainer);
+        this.productsTable.appendTo(this.pageContainer);
     }
 
     render(target) {

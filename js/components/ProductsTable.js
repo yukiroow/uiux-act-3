@@ -1,10 +1,12 @@
+import { fetchProducts } from "../services/api.js";
+
 export class ProductsTable {
-    constructor(productsPage) {
+    constructor() {
         this.initializeElements();
         this.setAttributes();
         this.appendElements();
         this.setEvents();
-        this.parentContainer = productsPage;
+        this.pageNo = 0;
     }
 
     initializeElements() {
@@ -22,12 +24,9 @@ export class ProductsTable {
         this.pageControl = document.createElement("div");
         this.previousButton = document.createElement("button");
         this.nextButton = document.createElement("button");
-
-        this.productRows = [];
     }
 
     setAttributes() {
-
         this.tableContainer.classList.add("table-container");
 
         this.headerPair.classList.add("header-pair");
@@ -37,7 +36,7 @@ export class ProductsTable {
         this.addItemButton.textContent = "Add item";
         this.addItemButton.type = "button";
 
-        this.displayInfo.textContent = "Displaying 1-10 of 30";
+        this.displayInfo.textContent = `Displaying ${this.pageNo}-${this.pageNo * 10} of 30`;
 
         this.innerContainer.classList.add("inner-container");
 
@@ -51,7 +50,12 @@ export class ProductsTable {
         this.nextButton.type = "button";
     }
 
-    createProductRow() {
+    showSpinner() {
+        const backdrop = document.createElement("div");
+        const spinner = document.createElementNS("div");
+    }
+
+    createProductRow(image, title, description, brand, price) {
         const row = document.createElement("tr");
 
         const imageCell = document.createElement("td");
@@ -62,51 +66,58 @@ export class ProductsTable {
 
         const productImage = document.createElement("img");
 
-        productImage.src = "";
-        productImage.alt = "";
+        productImage.src = image
+            ? image
+            : "https://demofree.sirv.com/nope-nothere.jpg";
+        productImage.alt = "Product Image";
 
         imageCell.append(productImage);
 
-        titleCell.textContent = "Title";
-        descriptionCell.textContent = "Description";
-        brandCell.textContent = "Brand";
-        priceCell.textContent = "Price";
+        titleCell.textContent = title;
+        descriptionCell.textContent = description;
+        brandCell.textContent = brand;
+        priceCell.textContent = price;
 
         row.append(imageCell, titleCell, descriptionCell, brandCell, priceCell);
 
         return row;
     }
 
+    fetchItems = async () => {
+        this.pageNo += 1;
+        const productList = await fetchProducts(this.pageNo);
+        for (const product of productList) {
+            const currRow = this.createProductRow(
+                product.thumbnail,
+                product.title,
+                product.description,
+                product.brand,
+                product.price,
+            );
+
+            this.tableBody.append(currRow);
+        }
+    };
+
     appendElements() {
-
-
         this.headerPair.append(this.tableHeader, this.addItemButton);
 
-        for (let i = 0; i < 11; i++) {
-            const row = this.createProductRow();
+        this.fetchItems().then(() => {
+            this.tableElement.append(this.tableBody);
+            this.innerContainer.append(this.tableElement);
 
-            this.productRows.push(row);
-            this.tableBody.append(row);
-        }
+            this.pageControl.append(this.previousButton, this.nextButton);
 
-        this.tableElement.append(this.tableBody);
-        this.innerContainer.append(this.tableElement);
-
-        this.pageControl.append(this.previousButton, this.nextButton);
-
-        this.tableContainer.append(
-            this.headerPair,
-            this.displayInfo,
-            this.innerContainer,
-            this.pageControl,
-        );
+            this.tableContainer.append(
+                this.headerPair,
+                this.displayInfo,
+                this.innerContainer,
+                this.pageControl,
+            );
+        });
     }
 
     setEvents() {
-        this.logoutButton.addEventListener("click", () => {
-            // Implement logout functionality here.
-        });
-
         this.addItemButton.addEventListener("click", () => {
             // Implement add product functionality here.
         });
