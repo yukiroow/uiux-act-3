@@ -90,6 +90,7 @@
     table-layout: fixed;
 }
 
+.table-container th,
 .table-container td {
     padding: 10px 12px;
     text-align: left;
@@ -97,11 +98,26 @@
     font-size: 13px;
 }
 
+.table-container tr:hover {
+    background-color: var(--color-secondary);
+}
+
+.table-container th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--color-panel);
+    box-shadow: inset 0 -1px 0 var(--color-border);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
 .table-container button:hover {
     opacity: 80%;
 }
 
 /* Image column */
+.table-container th:first-child,
 .table-container td:first-child {
     width: 65px;
 }
@@ -114,20 +130,32 @@
 }
 
 /* Column spacing */
+.table-container th:nth-child(2),
 .table-container td:nth-child(2) {
     width: 12%;
 }
 
+.table-container th:nth-child(3),
 .table-container td:nth-child(3) {
     width: auto;
 }
 
+.table-container th:nth-child(4),
 .table-container td:nth-child(4) {
     width: 15%;
 }
 
+.table-container th:nth-child(5),
 .table-container td:nth-child(5) {
     width: 12%;
+}
+
+/* Long descriptions are clipped to keep row heights even */
+.description-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 }
 
 /* Pagination */
@@ -151,6 +179,40 @@
 .page-control button:disabled {
     opacity: 60%;
     cursor: not-allowed;
+}
+
+/* Loading, empty and error states */
+.spinner-container {
+    display: flex;
+    justify-content: center;
+    padding: 96px 0;
+}
+
+.status-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 96px 24px;
+    text-align: center;
+}
+
+.status-container .status-message {
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+
+.status-container button {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    padding: 7px 14px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
+.status-container button:hover {
+    opacity: 80%;
 }
 
 @media screen and (max-width: 768px) {

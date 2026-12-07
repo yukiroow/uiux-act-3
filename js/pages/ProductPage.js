@@ -1,6 +1,5 @@
 import { NavBar } from "../components/NavBar.js";
 import { ProductsTable } from "../components/ProductsTable.js";
-import { logout } from "../services/authService.js";
 
 export class ProductPage {
     constructor() {

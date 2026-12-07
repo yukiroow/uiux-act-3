@@ -25,6 +25,10 @@
     color: var(--color-text);
 }
 
+[hidden] {
+    display: none !important;
+}
+
 h1 {
     font-size: var(--font-size-xl);
     font-weight: 600;

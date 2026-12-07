@@ -1,12 +1,25 @@
-import { fetchProducts } from "../services/api.js";
+import { fetchProducts, ITEMS_PER_PAGE } from "../services/api.js";
+
+const FALLBACK_IMAGE = "https://demofree.sirv.com/nope-nothere.jpg";
+const NOT_AVAILABLE = "—";
+const COLUMNS = ["Image", "Title", "Description", "Brand", "Price"];
+
+const priceFormatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+});
 
 export class ProductsTable {
     constructor() {
+        this.pageNo = 0;
+        this.total = 0;
+        this.isLoading = false;
+
         this.initializeElements();
         this.setAttributes();
         this.appendElements();
         this.setEvents();
-        this.pageNo = 0;
+        this.loadPage();
     }
 
     initializeElements() {
@@ -16,9 +29,17 @@ export class ProductsTable {
         this.addItemButton = document.createElement("button");
 
         this.displayInfo = document.createElement("p");
+
         this.innerContainer = document.createElement("div");
+        this.spinnerContainer = document.createElement("div");
+        this.spinner = document.createElement("div");
+
+        this.statusContainer = document.createElement("div");
+        this.statusMessage = document.createElement("p");
+        this.retryButton = document.createElement("button");
 
         this.tableElement = document.createElement("table");
+        this.tableHead = document.createElement("thead");
         this.tableBody = document.createElement("tbody");
 
         this.pageControl = document.createElement("div");
@@ -36,9 +57,20 @@ export class ProductsTable {
         this.addItemButton.textContent = "Add item";
         this.addItemButton.type = "button";
 
-        this.displayInfo.textContent = `Displaying ${this.pageNo}-${this.pageNo * 10} of 30`;
+        this.displayInfo.textContent = "Loading products...";
 
         this.innerContainer.classList.add("inner-container");
+
+        this.spinnerContainer.classList.add("spinner-container");
+        this.spinnerContainer.hidden = true;
+        this.spinner.classList.add("spinner");
+
+        this.statusContainer.classList.add("status-container");
+        this.statusContainer.hidden = true;
+        this.statusMessage.classList.add("status-message");
+        this.retryButton.type = "button";
+        this.retryButton.textContent = "Try again";
+        this.retryButton.hidden = true;
 
         this.pageControl.classList.add("page-control");
 
@@ -48,11 +80,45 @@ export class ProductsTable {
 
         this.nextButton.textContent = "Next";
         this.nextButton.type = "button";
+        this.nextButton.disabled = true;
     }
 
-    showSpinner() {
-        const backdrop = document.createElement("div");
-        const spinner = document.createElementNS("div");
+    appendElements() {
+        this.headerPair.append(this.tableHeader, this.addItemButton);
+
+        this.spinnerContainer.append(this.spinner);
+        this.statusContainer.append(this.statusMessage, this.retryButton);
+
+        this.tableHead.append(this.createHeaderRow());
+        this.tableElement.append(this.tableHead, this.tableBody);
+
+        this.innerContainer.append(
+            this.spinnerContainer,
+            this.statusContainer,
+            this.tableElement,
+        );
+
+        this.pageControl.append(this.previousButton, this.nextButton);
+
+        this.tableContainer.append(
+            this.headerPair,
+            this.displayInfo,
+            this.innerContainer,
+            this.pageControl,
+        );
+    }
+
+    createHeaderRow() {
+        const headerRow = document.createElement("tr");
+
+        for (const column of COLUMNS) {
+            const headerCell = document.createElement("th");
+            headerCell.scope = "col";
+            headerCell.textContent = column;
+            headerRow.append(headerCell);
+        }
+
+        return headerRow;
     }
 
     createProductRow(image, title, description, brand, price) {
@@ -65,56 +131,27 @@ export class ProductsTable {
         const priceCell = document.createElement("td");
 
         const productImage = document.createElement("img");
-
-        productImage.src = image
-            ? image
-            : "https://demofree.sirv.com/nope-nothere.jpg";
-        productImage.alt = "Product Image";
+        productImage.src = image ? image : FALLBACK_IMAGE;
+        productImage.alt = title ? `${title} thumbnail` : "Product image";
+        productImage.loading = "lazy";
 
         imageCell.append(productImage);
 
-        titleCell.textContent = title;
-        descriptionCell.textContent = description;
-        brandCell.textContent = brand;
-        priceCell.textContent = price;
+        const descriptionText = document.createElement("div");
+        descriptionText.classList.add("description-text");
+        descriptionText.textContent = description ? description : NOT_AVAILABLE;
+
+        titleCell.textContent = title ? title : NOT_AVAILABLE;
+        descriptionCell.append(descriptionText);
+        descriptionCell.title = description ? description : "";
+        brandCell.textContent = brand ? brand : NOT_AVAILABLE;
+        priceCell.textContent = Number.isFinite(price)
+            ? priceFormatter.format(price)
+            : NOT_AVAILABLE;
 
         row.append(imageCell, titleCell, descriptionCell, brandCell, priceCell);
 
         return row;
-    }
-
-    fetchItems = async () => {
-        this.pageNo += 1;
-        const productList = await fetchProducts(this.pageNo);
-        for (const product of productList) {
-            const currRow = this.createProductRow(
-                product.thumbnail,
-                product.title,
-                product.description,
-                product.brand,
-                product.price,
-            );
-
-            this.tableBody.append(currRow);
-        }
-    };
-
-    appendElements() {
-        this.headerPair.append(this.tableHeader, this.addItemButton);
-
-        this.fetchItems().then(() => {
-            this.tableElement.append(this.tableBody);
-            this.innerContainer.append(this.tableElement);
-
-            this.pageControl.append(this.previousButton, this.nextButton);
-
-            this.tableContainer.append(
-                this.headerPair,
-                this.displayInfo,
-                this.innerContainer,
-                this.pageControl,
-            );
-        });
     }
 
     setEvents() {
@@ -123,17 +160,130 @@ export class ProductsTable {
         });
 
         this.previousButton.addEventListener("click", () => {
-            // Implement previous page functionality here.
+            this.goToPage(this.pageNo - 1);
         });
 
         this.nextButton.addEventListener("click", () => {
-            // Implement next page functionality here.
+            this.goToPage(this.pageNo + 1);
         });
+
+        this.retryButton.addEventListener("click", () => {
+            this.loadPage();
+        });
+    }
+
+    goToPage(pageNo) {
+        const lastPageNo = Math.max(
+            0,
+            Math.ceil(this.total / ITEMS_PER_PAGE) - 1,
+        );
+
+        if (this.isLoading || pageNo < 0 || pageNo > lastPageNo) {
+            return;
+        }
+
+        this.pageNo = pageNo;
+        this.loadPage();
+    }
+
+    async loadPage() {
+        this.isLoading = true;
+        this.showSpinner();
+        this.updateControls();
+
+        try {
+            const { products, total } = await fetchProducts(this.pageNo);
+
+            this.total = total;
+            this.renderRows(products);
+
+            if (products.length === 0) {
+                this.showStatus("No products to display.");
+            }
+        } catch (error) {
+            console.error(error);
+            this.showStatus(
+                "Unable to load products. Please try again.",
+                true,
+            );
+        } finally {
+            this.isLoading = false;
+            this.hideSpinner();
+            this.updateControls();
+            this.updateDisplayInfo();
+        }
+    }
+
+    renderRows(products) {
+        this.tableBody.replaceChildren();
+        this.hideStatus();
+
+        const rows = document.createDocumentFragment();
+
+        for (const product of products) {
+            rows.append(
+                this.createProductRow(
+                    product.thumbnail,
+                    product.title,
+                    product.description,
+                    product.brand,
+                    product.price,
+                ),
+            );
+        }
+
+        this.tableBody.append(rows);
+    }
+
+    showSpinner() {
+        this.tableElement.hidden = true;
+        this.statusContainer.hidden = true;
+        this.spinnerContainer.hidden = false;
+    }
+
+    hideSpinner() {
+        this.spinnerContainer.hidden = true;
+    }
+
+    showStatus(message, canRetry = false) {
+        this.statusMessage.textContent = message;
+        this.retryButton.hidden = !canRetry;
+        this.statusContainer.hidden = false;
+        this.tableElement.hidden = true;
+    }
+
+    hideStatus() {
+        this.statusContainer.hidden = true;
+        this.tableElement.hidden = false;
+    }
+
+    updateDisplayInfo() {
+        if (this.isLoading) {
+            return;
+        }
+
+        const start = this.total === 0 ? 0 : this.pageNo * ITEMS_PER_PAGE + 1;
+        const end = Math.min(
+            this.pageNo * ITEMS_PER_PAGE + ITEMS_PER_PAGE,
+            this.total,
+        );
+
+        this.displayInfo.textContent = `Displaying ${start}-${end} of ${this.total}`;
+    }
+
+    updateControls() {
+        const lastPageNo = Math.max(
+            0,
+            Math.ceil(this.total / ITEMS_PER_PAGE) - 1,
+        );
+
+        this.previousButton.disabled = this.isLoading || this.pageNo === 0;
+        this.nextButton.disabled = this.isLoading || this.pageNo >= lastPageNo;
     }
 
     appendTo(parent) {
         if (parent) {
-            parent.append(this.navElement, this.tableContainer);
+            parent.append(this.tableContainer);
         } else {
             console.error("Target element not found");
         }
