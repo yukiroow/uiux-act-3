@@ -1,24 +1,23 @@
+import { NavBar } from "../components/NavBar.js";
 import { logout } from "../services/authService.js";
 
 export class ProductPage {
     constructor() {
-        this.pageContainer = document.createElement("div");
-        this.logoutButton = document.createElement("button");
-        this.logoutButton.innerText = "LOGOUT";
-
-        this.logoutButton.addEventListener("click", (e) => {
-            e.preventDefault();
-            logout();
-        });
-
-        this.pageContainer.append(this.logoutButton);
+        this.initializeElements();
+        this.setAttributes();
+        this.appendElements();
     }
 
-    initializeElements() {}
+    initializeElements() {
+        this.pageContainer = document.createElement("div");
+        this.navBar = new NavBar(this);
+    }
 
     setAttributes() {}
 
-    appendElements() {}
+    appendElements() {
+        this.navBar.appendTo(this.pageContainer);
+    }
 
     render(target) {
         const parent = document.getElementById(target);
@@ -28,8 +27,8 @@ export class ProductPage {
             console.error("Target element not found");
         }
     }
-    
+
     unload() {
-        this.formContainer.remove();
+        this.pageContainer.remove();
     }
 }

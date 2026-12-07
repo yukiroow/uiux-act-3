@@ -2,7 +2,7 @@ export const saveAccount = (account) => {
     const accountList = JSON.parse(localStorage.getItem("accounts"));
     accountList.push(account);
     localStorage.setItem("accounts", JSON.stringify(accountList));
-    console.log(localStorage.getItem("accounts"))
+    console.log(localStorage.getItem("accounts"));
 };
 
 export const saveCredentials = (username) => {
@@ -25,6 +25,10 @@ export const getAccounts = () => {
     }
 
     return JSON.parse(rawAccounts);
+};
+
+export const getLoggedUsername = () => {
+    return localStorage.getItem("username");
 };
 
 export const initAccounts = () => {

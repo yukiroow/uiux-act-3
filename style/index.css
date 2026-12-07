@@ -7,6 +7,8 @@
     --color-border: #ffd09ab0;
     --color-text: #383220;
     --color-error: #ff3859;
+    --color-panel: #fffbf3;
+    --color-backdrop: rgba(99, 53, 0, 0.5);
 
     --font-size-sm: 14px;
     --font-size-md: 16px;
@@ -17,7 +19,7 @@
 }
 
 * {
-    font-family: 'Segoe UI', 'Open Sans', 'Arial';
+    font-family: "Segoe UI", "Open Sans", "Arial";
     margin: 0;
     padding: 0;
     color: var(--color-text);
