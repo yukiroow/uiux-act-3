@@ -15,9 +15,9 @@ export class LogoutModal {
         this.contentContainer = document.createElement("div");
 
         this.logOutLabel = document.createElement("p");
-        this.xButton = document.createElement("p");
         this.content = document.createElement("p");
 
+        this.xButton = document.createElement("button");
         this.cancelButton = document.createElement("button");
         this.confirmButton = document.createElement("button");
     }

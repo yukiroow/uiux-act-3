@@ -1,5 +1,6 @@
 export class TextInputField {
-    constructor(id, name, placeholder) {
+    constructor(id, name, placeholder, options = {}) {
+        this.options = options;
         this.initializeElements();
         this.setAttributes(id, name, placeholder);
         this.appendElements();
@@ -13,15 +14,29 @@ export class TextInputField {
     }
 
     setAttributes(id, name, placeholder) {
+        const { type = "text", maxLength, min, step } = this.options;
+
         this.fieldContainer.classList.add("input-pair");
 
         this.label.htmlFor = id;
         this.label.textContent = name;
 
-        this.inputField.type = "text";
+        this.inputField.type = type;
         this.inputField.name = id;
         this.inputField.id = id;
         this.inputField.placeholder = placeholder;
+
+        if (maxLength) {
+            this.inputField.maxLength = maxLength;
+        }
+
+        if (min !== undefined) {
+            this.inputField.min = min;
+        }
+
+        if (step !== undefined) {
+            this.inputField.step = step;
+        }
     }
 
     appendElements() {
@@ -38,9 +53,19 @@ export class TextInputField {
     }
 
     setEvents() {
-        this.inputField.addEventListener("beforeinput", (e) => {
-            if (e.data && /[^a-zA-Z0-9]/.test(e.data)) {
-                e.preventDefault();
+        const { allowSpaces = false, unrestricted = false } = this.options;
+
+        if (unrestricted) {
+            return;
+        }
+
+        const blockedPattern = allowSpaces
+            ? /[^a-zA-Z0-9 ]/
+            : /[^a-zA-Z0-9]/;
+
+        this.inputField.addEventListener("beforeinput", (event) => {
+            if (event.data && blockedPattern.test(event.data)) {
+                event.preventDefault();
             }
         });
     }

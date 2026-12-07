@@ -1,3 +1,5 @@
+import { Product } from "../models/Product.js";
+
 export const ITEMS_PER_PAGE = 10;
 
 const API_URL = "https://dummyjson.com";
@@ -17,7 +19,23 @@ export const fetchProducts = async (pageNo) => {
     const data = await response.json();
 
     return {
-        products: data.products ?? [],
+        products: data.products.map(Product.fromApi),
         total: data.total ?? 0,
     };
+};
+
+export const addProduct = async (product) => {
+    const response = await fetch(`${API_URL}/products/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(product.toPayload()),
+    });
+
+    if (!response.ok) {
+        throw new Error(`Failed to add product (HTTP ${response.status})`);
+    }
+
+    const data = await response.json();
+
+    return Product.fromApi(data);
 };

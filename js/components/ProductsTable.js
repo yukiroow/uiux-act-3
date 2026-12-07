@@ -1,4 +1,5 @@
 import { fetchProducts, ITEMS_PER_PAGE } from "../services/api.js";
+import { showAddProductModal } from "../utils/modalUtil.js";
 
 const FALLBACK_IMAGE = "https://demofree.sirv.com/nope-nothere.jpg";
 const NOT_AVAILABLE = "—";
@@ -13,6 +14,7 @@ export class ProductsTable {
     constructor() {
         this.pageNo = 0;
         this.total = 0;
+        this.products = [];
         this.isLoading = false;
 
         this.initializeElements();
@@ -121,7 +123,7 @@ export class ProductsTable {
         return headerRow;
     }
 
-    createProductRow(image, title, description, brand, price) {
+    createProductRow({ thumbnail, title, description, brand, price }) {
         const row = document.createElement("tr");
 
         const imageCell = document.createElement("td");
@@ -131,7 +133,7 @@ export class ProductsTable {
         const priceCell = document.createElement("td");
 
         const productImage = document.createElement("img");
-        productImage.src = image ? image : FALLBACK_IMAGE;
+        productImage.src = thumbnail ? thumbnail : FALLBACK_IMAGE;
         productImage.alt = title ? `${title} thumbnail` : "Product image";
         productImage.loading = "lazy";
 
@@ -156,7 +158,9 @@ export class ProductsTable {
 
     setEvents() {
         this.addItemButton.addEventListener("click", () => {
-            // Implement add product functionality here.
+            showAddProductModal((product) => {
+                this.insertProduct(product);
+            });
         });
 
         this.previousButton.addEventListener("click", () => {
@@ -194,8 +198,9 @@ export class ProductsTable {
         try {
             const { products, total } = await fetchProducts(this.pageNo);
 
+            this.products = products;
             this.total = total;
-            this.renderRows(products);
+            this.renderRows(this.products);
 
             if (products.length === 0) {
                 this.showStatus("No products to display.");
@@ -221,18 +226,21 @@ export class ProductsTable {
         const rows = document.createDocumentFragment();
 
         for (const product of products) {
-            rows.append(
-                this.createProductRow(
-                    product.thumbnail,
-                    product.title,
-                    product.description,
-                    product.brand,
-                    product.price,
-                ),
-            );
+            rows.append(this.createProductRow(product));
         }
 
         this.tableBody.append(rows);
+    }
+
+    insertProduct(product) {
+        this.products = [product, ...this.products].slice(0, ITEMS_PER_PAGE);
+        this.total += 1;
+
+        this.renderRows(this.products);
+        this.updateDisplayInfo();
+        this.updateControls();
+
+        this.innerContainer.scrollTop = 0;
     }
 
     showSpinner() {

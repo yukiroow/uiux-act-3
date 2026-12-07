@@ -1,10 +1,11 @@
 .modal-background {
-    position: absolute;
+    position: fixed;
     display: flex;
     align-items: center;
     justify-content: center;
     top: 0;
     left: 0;
+    z-index: 10;
     overflow-x: hidden;
     overflow-y: hidden;
     background-color: var(--color-backdrop);
@@ -19,18 +20,33 @@
     opacity: 100%;
     padding: 18px;
     min-width: 300px;
+    max-height: 90vh;
+    overflow-y: auto;
     background-color: var(--color-panel);
     border-radius: var(--border-radius);
 }
 
+.modal-panel.product-modal {
+    width: min(90vw, 440px);
+}
+
+.modal-panel .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
 .modal-panel .header-pair {
     font-size: var(--font-size-md);
+    font-weight: 700;
     margin-bottom: 0;
 }
 
 .modal-panel .header-pair button {
-    background-color: var(--color-panels);
+    background-color: transparent;
+    border: 0;
     color: var(--color-text);
+    cursor: pointer;
 }
 
 .modal-panel .content {
@@ -61,7 +77,20 @@
     border-radius: var(--border-radius);
 }
 
-.modal-panel button:hover {
+.modal-panel .primary-button {
+    border: 0;
+    padding: 8px 12px;
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: var(--border-radius);
+}
+
+.modal-panel button:disabled {
+    opacity: 60%;
+    cursor: not-allowed;
+}
+
+.modal-panel button:not(:disabled):hover {
     opacity: 80%;
     cursor: pointer;
 }

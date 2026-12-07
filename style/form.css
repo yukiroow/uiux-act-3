@@ -71,15 +71,20 @@
     font-size: var(--font-size-sm);
 }
 
-.input-pair input {
+.input-pair input,
+.input-pair textarea {
     padding: 8px 12px;
-    border-color: var(--color-border);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius);
+    font-family: inherit;
+    font-size: inherit;
+    resize: vertical;
 }
 
 .input-pair input:focus,
-input:active {
+.input-pair input:active,
+.input-pair textarea:focus,
+.input-pair textarea:active {
     outline: none;
     border: 2px solid var(--color-primary);
 }
@@ -110,11 +115,13 @@ input:active {
     color: var(--color-error);
 }
 
-.input-pair.error-state input {
+.input-pair.error-state input,
+.input-pair.error-state textarea {
     border: 2px solid var(--color-error);
 }
 
-.input-pair.error-state input::placeholder {
+.input-pair.error-state input::placeholder,
+.input-pair.error-state textarea::placeholder {
     color: var(--color-error);
 }
 
